@@ -1,0 +1,63 @@
+@startuml Sequence Diagram
+actor User
+participant Main
+participant NotificationService
+participant NotificationFactory
+participant ProviderFactory
+participant EmailProvider
+participant SMSProvider
+participant PushProvider
+participant PushPayLoad
+
+User -> Main : main()
+activate Main
+Main -> NotificationService : send(message)
+activate NotificationService
+NotificationService -> NotificationFactory : createNotification()
+activate NotificationFactory
+NotificationFactory --> NotificationService : Notification
+deactivate NotificationFactory
+
+alt EmailNotification
+    NotificationService -> ProviderFactory : createEmailProvider()
+    activate ProviderFactory
+    ProviderFactory --> NotificationService : EmailProvider
+    deactivate ProviderFactory
+    NotificationService -> EmailProvider : sendEmail(message)
+    activate EmailProvider
+    EmailProvider --> NotificationService : void
+    deactivate EmailProvider
+    NotificationService -> Logger : log("Email notification sent")
+else SMSNotification
+    NotificationService -> ProviderFactory : createSMSProvider()
+    activate ProviderFactory
+    ProviderFactory --> NotificationService : SMSProvider
+    deactivate ProviderFactory
+    NotificationService -> SMSProvider : sendSMS(message)
+    activate SMSProvider
+    SMSProvider --> NotificationService : void
+    deactivate SMSProvider
+    NotificationService -> Logger : log("SMS notification sent")
+else PushNotification
+    NotificationService -> PushPayLoad.Builder : new Builder()
+    activate PushPayLoad.Builder
+    PushPayLoad.Builder -> PushPayLoad.Builder : setTitle("Alert")
+    PushPayLoad.Builder -> PushPayLoad.Builder : setBody(message)
+    PushPayLoad.Builder -> PushPayLoad.Builder : setPriority("HIGH")
+    PushPayLoad.Builder -> PushPayLoad : build()
+    deactivate PushPayLoad.Builder
+    NotificationService -> ProviderFactory : createPushProvider()
+    activate ProviderFactory
+    ProviderFactory --> NotificationService : PushProvider
+    deactivate ProviderFactory
+    NotificationService -> PushProvider : sendPush(payload)
+    activate PushProvider
+    PushProvider --> NotificationService : void
+    deactivate PushProvider
+    NotificationService -> Logger : log("Push notification sent")
+end
+
+Main --> User : void
+deactivate NotificationService
+deactivate Main
+@enduml

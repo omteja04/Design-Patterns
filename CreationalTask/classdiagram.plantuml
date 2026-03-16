@@ -1,0 +1,151 @@
+@startuml Class Diagram
+package CreationalTask {
+
+    class Main {
+        + main(args : String[])
+    }
+
+    class Logger {
+        {static} - instance : Logger
+        - Logger()
+        {static} + getInstance() : Logger
+        + log(message : String)
+    }
+
+    interface Notification {
+        + send(message : String)
+    }
+
+    class EmailNotification implements Notification {
+        - emailProvider : EmailProvider
+        + EmailNotification(provider : EmailProvider)
+        + send(message : String)
+    }
+
+    class SMSNotification implements Notification {
+        - smsProvider : SMSProvider
+        + SMSNotification(provider : SMSProvider)
+        + send(message : String)
+    }
+
+    class PushNotification implements Notification {
+        - pushProvider : PushProvider
+        + PushNotification(provider : PushProvider)
+        + send(message : String)
+    }
+
+    abstract class NotificationFactory {
+        + createNotification(providerFactory : ProviderFactory) : Notification
+    }
+
+    class EmailNotificationFactory extends NotificationFactory {
+        + createNotification(providerFactory : ProviderFactory) : Notification
+    }
+
+    class SMSNotificationFactory extends NotificationFactory {
+        + createNotification(providerFactory : ProviderFactory) : Notification
+    }
+
+    class PushNotificationFactory extends NotificationFactory {
+        + createNotification(providerFactory : ProviderFactory) : Notification
+    }
+
+    interface ProviderFactory {
+        + createEmailProvider() : EmailProvider
+        + createSMSProvider() : SMSProvider
+        + createPushProvider() : PushProvider
+    }
+
+    class DefaultProviderFactory implements ProviderFactory {
+        + createEmailProvider() : EmailProvider
+        + createSMSProvider() : SMSProvider
+        + createPushProvider() : PushProvider
+    }
+
+    class AlternateProviderFactory implements ProviderFactory {
+        + createEmailProvider() : EmailProvider
+        + createSMSProvider() : SMSProvider
+        + createPushProvider() : PushProvider
+    }
+
+    interface EmailProvider {
+        + sendEmail(message : String)
+    }
+
+    class GmailEmailProvider implements EmailProvider {
+        + sendEmail(message : String)
+    }
+
+    class OutlookEmailProvider implements EmailProvider {
+        + sendEmail(message : String)
+    }
+
+    interface SMSProvider {
+        + sendSMS(message : String)
+    }
+
+    interface PushProvider {
+        + sendPush(payload : PushPayload)
+    }
+
+    class FirebasePushProvider implements PushProvider {
+        + sendPush(payload : PushPayload)
+    }
+
+    class OneSignalPushProvider implements PushProvider {
+        + sendPush(payload : PushPayload)
+    }
+
+    class PushPayload {
+        - title : String
+        - body : String
+        - imageUrl : String
+        - priority : String
+        + getTitle() : String
+        + getBody() : String
+        + getImageUrl() : String
+        + getPriority() : String
+    }
+
+    class PushPayloadBuilder {
+        + setTitle(title : String) : PushPayloadBuilder
+        + setBody(body : String) : PushPayloadBuilder
+        + setImageUrl(imageUrl : String) : PushPayloadBuilder
+        + setPriority(priority : String) : PushPayloadBuilder
+        + build() : PushPayload
+    }
+
+    class NotificationService {
+        - notificationFactory : NotificationFactory
+        - providerFactory : ProviderFactory
+        - logger : Logger
+        + NotificationService(notificationFactory : NotificationFactory,
+                              providerFactory : ProviderFactory)
+        + send(message : String)
+    }
+}
+
+Main --> NotificationService
+NotificationService --> NotificationFactory
+NotificationService --> ProviderFactory
+NotificationService --> Logger
+
+NotificationFactory <|-- EmailNotificationFactory
+NotificationFactory <|-- SMSNotificationFactory
+NotificationFactory <|-- PushNotificationFactory
+
+ProviderFactory <|-- DefaultProviderFactory
+ProviderFactory <|-- AlternateProviderFactory
+
+EmailNotification --> EmailProvider
+SMSNotification --> SMSProvider
+PushNotification --> PushProvider
+
+EmailProvider <|-- GmailEmailProvider
+EmailProvider <|-- OutlookEmailProvider
+
+PushProvider <|-- FirebasePushProvider
+PushProvider <|-- OneSignalPushProvider
+
+PushPayload *-- PushPayloadBuilder
+@enduml
